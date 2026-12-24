@@ -1,0 +1,60 @@
+version: "1"
+project: "demo-store"
+baseUrl: "http://127.0.0.1:4173"
+artifactsDir: ".parity/artifacts"
+
+browser:
+  viewport:
+    width: 1024
+    height: 700
+  locale: "en-US"
+  timezoneId: "UTC"
+  colorScheme: "light"
+  headless: true
+
+thresholds:
+  visual:
+    enabled: true
+    maxDiffPixelRatio: 0.005
+    pixelmatchThreshold: 0.1
+    fullPage: true
+    maskSelectors:
+      - "[data-parity-mask]"
+  aria:
+    enabled: true
+    rootSelector: "main"
+    ignorePatterns:
+      - "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} UTC"
+  console:
+    enabled: true
+    failOnError: true
+    failOnPageError: true
+    failOnHydrationWarning: true
+    ignorePatterns: []
+  network:
+    enabled: true
+    failOnNew4xx5xx: true
+    checkJsonShape: true
+    trackedUrlPatterns:
+      - "/api/"
+    ignoreUrlPatterns:
+      - "favicon\\.ico"
+
+journeys:
+  - id: "catalog-flow"
+    name: "Catalog load and add to cart"
+    steps:
+      - action: "goto"
+        url: "/"
+        waitUntil: "networkidle"
+      - action: "waitForSelector"
+        selector: "[data-testid='add-p-1']"
+      - action: "checkpoint"
+        name: "catalog-loaded"
+      - action: "click"
+        selector: "[data-testid='add-p-1']"
+      - action: "assertText"
+        selector: "#cart-status"
+        contains: "Cart: 1 item(s)"
+      - action: "checkpoint"
+        name: "after-add-to-cart"

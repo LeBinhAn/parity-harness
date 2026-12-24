@@ -1,0 +1,68 @@
+version: "1"
+project: "basic-web-app"
+baseUrl: "http://localhost:8080"
+artifactsDir: ".parity/artifacts"
+
+browser:
+  viewport:
+    width: 1280
+    height: 800
+  locale: "en-US"
+  timezoneId: "UTC"
+  colorScheme: "light"
+  headless: true
+
+thresholds:
+  visual:
+    enabled: true
+    maxDiffPixelRatio: 0.005
+    pixelmatchThreshold: 0.1
+    fullPage: true
+    maskSelectors:
+      - "[data-parity-mask]"
+  aria:
+    enabled: true
+    rootSelector: "body"
+    ignorePatterns: []
+  console:
+    enabled: true
+    failOnError: true
+    failOnPageError: true
+    failOnHydrationWarning: false
+    ignorePatterns: []
+  network:
+    enabled: true
+    failOnNew4xx5xx: true
+    checkJsonShape: true
+    trackedUrlPatterns:
+      - "/api/"
+    ignoreUrlPatterns:
+      - "favicon\\.ico"
+      - "\\.(png|jpe?g|gif|svg|webp|woff2?|css|map)(\\?.*)?$"
+
+journeys:
+  - id: "home-page"
+    name: "Landing page smoke check"
+    steps:
+      - action: "goto"
+        url: "/"
+        waitUntil: "networkidle"
+      - action: "assertVisible"
+        selector: "main"
+      - action: "checkpoint"
+        name: "home-initial"
+
+  - id: "contact-form"
+    name: "Contact form validation flow"
+    steps:
+      - action: "goto"
+        url: "/contact"
+        waitUntil: "networkidle"
+      - action: "fill"
+        selector: "input[name='email']"
+        value: "demo@example.com"
+      - action: "fill"
+        selector: "textarea[name='message']"
+        value: "Hello from parity-check"
+      - action: "checkpoint"
+        name: "form-filled"

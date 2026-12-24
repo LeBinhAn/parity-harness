@@ -1,0 +1,3 @@
+artifacts/
+.auth/
+*.storageState.json

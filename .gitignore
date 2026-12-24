@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.parity/artifacts/
+*.log
+.DS_Store

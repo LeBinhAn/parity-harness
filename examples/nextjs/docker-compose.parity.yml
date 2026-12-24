@@ -1,0 +1,13 @@
+services:
+  parity:
+    image: parity-harness:latest
+    ipc: host
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PARITY_BASE_URL: "http://host.docker.internal:3000"
+      PARITY_AUTH_EMAIL: "${PARITY_AUTH_EMAIL:-}"
+      PARITY_AUTH_PASSWORD: "${PARITY_AUTH_PASSWORD:-}"
