@@ -107,3 +107,11 @@ node dist/cli.js verify --manifest /path/to/your-app/.parity/manifest.yaml
 | `0` | **PASS** — Candidate matches baseline within locked thresholds. |
 | `1` | **FAIL** — Regression detected. Inspect `.parity/artifacts/failure_pack/<journey-id>/summary.json`. |
 | `2` | **GUARDRAIL_VIOLATION** — Manifest, thresholds, or baseline files were modified after lock (or attempted overwrite without `--force`). |
+
+---
+
+## Documentation & Examples
+
+- **[docs/](docs/README.md):** Tài liệu chi tiết dành cho người đọc — [Luồng làm việc (Mermaid)](docs/workflow.md), [Tài liệu lệnh CLI](docs/cli-reference.md), và [Thuật ngữ](docs/glossary.md).
+- **[examples/](examples/README.md):** Cấu hình mẫu theo từng tech-stack (`basic`, `nextjs`, `vite-spa`, `demo-app`).
+
