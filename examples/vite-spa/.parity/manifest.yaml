@@ -1,0 +1,70 @@
+version: "1"
+project: "vite-spa-app"
+baseUrl: "http://localhost:4173"
+artifactsDir: ".parity/artifacts"
+
+# Với Vite (React / Vue / Svelte), dùng `npm run build && npm run preview`
+# để đo trên bundle production ổn định thay vì dev server.
+server:
+  command: "npm run preview -- --port 4173 --strictPort"
+  healthcheckUrl: "http://localhost:4173"
+  timeoutMs: 20000
+
+browser:
+  viewport:
+    width: 1280
+    height: 800
+  locale: "en-US"
+  timezoneId: "UTC"
+  colorScheme: "light"
+  headless: true
+
+thresholds:
+  visual:
+    enabled: true
+    maxDiffPixelRatio: 0.005
+    pixelmatchThreshold: 0.1
+    fullPage: true
+    maskSelectors:
+      - "[data-parity-mask]"
+  aria:
+    enabled: true
+    rootSelector: "#app, #root, body"
+    ignorePatterns: []
+  console:
+    enabled: true
+    failOnError: true
+    failOnPageError: true
+    failOnHydrationWarning: false
+    ignorePatterns: []
+  network:
+    enabled: true
+    failOnNew4xx5xx: true
+    checkJsonShape: true
+    trackedUrlPatterns:
+      - "/api/"
+    ignoreUrlPatterns:
+      - "/__vite_ping"
+      - "/@vite/"
+      - "/assets/"
+      - "favicon\\.ico"
+      - "\\.(png|jpe?g|gif|svg|webp|woff2?|css|js|map)(\\?.*)?$"
+
+journeys:
+  - id: "spa-catalog-filter"
+    name: "Client-side routing and list filtering"
+    steps:
+      - action: "goto"
+        url: "/"
+        waitUntil: "networkidle"
+      - action: "waitForSelector"
+        selector: "[data-testid='item-list']"
+      - action: "checkpoint"
+        name: "initial-list"
+      - action: "fill"
+        selector: "input[type='search']"
+        value: "keyboard"
+      - action: "waitForTimeout"
+        ms: 300
+      - action: "checkpoint"
+        name: "filtered-list"

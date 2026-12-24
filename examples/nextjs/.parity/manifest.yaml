@@ -1,0 +1,108 @@
+version: "1"
+project: "nextjs-app"
+baseUrl: "http://localhost:3000"
+artifactsDir: ".parity/artifacts"
+
+# Khuyên dùng production build (`npm run build && npm run start`) thay vì `next dev`
+# để tránh HMR noise và đảm bảo tốc độ + kết quả ổn định khi đo parity.
+# Nếu chạy parity-check trong Docker mà Next.js chạy trên host, dùng cờ `--no-server`.
+server:
+  command: "npm run start -- -p 3000"
+  healthcheckUrl: "http://localhost:3000"
+  timeoutMs: 30000
+
+auth:
+  storageState: ".parity/.auth/storageState.json"
+  autoRun: false
+  # Chọn 1 trong 2 cách:
+  # Cách 1: Dùng script (phù hợp với NextAuth / Auth.js / API session cookie)
+  script: ".parity/auth.setup.mjs"
+  # Cách 2: Khai báo steps trực tiếp nếu app dùng form login chuẩn:
+  # steps:
+  #   - action: "goto"
+  #     url: "/login"
+  #   - action: "fill"
+  #     selector: "input[name='email']"
+  #     value: "${PARITY_AUTH_EMAIL}"
+  #   - action: "fill"
+  #     selector: "input[name='password']"
+  #     value: "${PARITY_AUTH_PASSWORD}"
+  #   - action: "click"
+  #     selector: "button[type='submit']"
+  #   - action: "waitForUrl" -> dùng assertUrl hoặc waitForSelector:
+  #   - action: "waitForSelector"
+  #     selector: "[data-testid='dashboard-shell']"
+
+browser:
+  viewport:
+    width: 1280
+    height: 800
+  locale: "en-US"
+  timezoneId: "UTC"
+  colorScheme: "light"
+  headless: true
+
+thresholds:
+  visual:
+    enabled: true
+    maxDiffPixelRatio: 0.005
+    pixelmatchThreshold: 0.1
+    fullPage: true
+    maskSelectors:
+      - "[data-parity-mask]"
+      - "[data-testid='relative-time']"
+      - "time"
+  aria:
+    enabled: true
+    rootSelector: "main"
+    ignorePatterns:
+      - "\\d+ (seconds?|minutes?|hours?) ago"
+  console:
+    enabled: true
+    failOnError: true
+    failOnPageError: true
+    # Bật chặt để bắt ngay lỗi SSR/Client hydration mismatch khi refactor React/Next.js
+    failOnHydrationWarning: true
+    ignorePatterns: []
+  network:
+    enabled: true
+    failOnNew4xx5xx: true
+    checkJsonShape: true
+    # Chỉ theo dõi các API route của Next.js (App Router /api/* hoặc Pages Router /api/*)
+    trackedUrlPatterns:
+      - "/api/"
+    ignoreUrlPatterns:
+      - "/_next/static/"
+      - "/_next/image"
+      - "/_next/webpack-hmr"
+      - "/api/auth/session"
+      - "favicon\\.ico"
+
+journeys:
+  - id: "dashboard-overview"
+    name: "Authenticated dashboard overview"
+    description: "Kiểm tra trang dashboard chính sau khi đăng nhập, API summary và layout"
+    steps:
+      - action: "goto"
+        url: "/dashboard"
+        waitUntil: "networkidle"
+      - action: "waitForSelector"
+        selector: "[data-testid='dashboard-shell']"
+      - action: "checkpoint"
+        name: "dashboard-loaded"
+
+  - id: "settings-profile"
+    name: "Account settings navigation"
+    description: "Kiểm tra điều hướng client-side sang trang Settings và hiển thị form"
+    steps:
+      - action: "goto"
+        url: "/dashboard"
+        waitUntil: "networkidle"
+      - action: "click"
+        selector: "a[href='/settings']"
+      - action: "assertUrl"
+        contains: "/settings"
+      - action: "waitForSelector"
+        selector: "form"
+      - action: "checkpoint"
+        name: "settings-form"
